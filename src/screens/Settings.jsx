@@ -85,7 +85,7 @@ export default function Settings({ undertone, neutralWells, itemCount, onBack, o
         <div className="between"><span className="hud-label">Protected from cleanup</span>
           {storage?.persisted ? <span className="hud-tag hud-tag--live">Yes</span> : <button className="hud-btn hud-btn--ghost" style={{ height: 34 }} onClick={persist}>Request</button>}
         </div>
-        <div className="between"><span className="hud-label">Build</span><span className="hud-data">digital_closet v0.1 // M1</span></div>
+        <div className="between"><span className="hud-label">Build</span><span className="hud-data">digital_closet v0.2 // brands + dupes</span></div>
       </section>
     </div>
   );

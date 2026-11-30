@@ -54,7 +54,7 @@ export function BottomNav({ tab, go, onAdd }) {
       <Item id="build" icon="build" label="Build" />
       <button className="fab" aria-label="Add item" onClick={onAdd}><Icon name="plus" size={22} stroke={2} /></button>
       <Item id="outfits" icon="list" label="Outfits" />
-      <Item id="gaps" icon="gaps" label="Gaps" />
+      <Item id="audit" icon="gaps" label="Audit" />
     </nav>
   );
 }

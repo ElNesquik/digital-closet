@@ -3,7 +3,10 @@ import { CATEGORIES, OCCASIONS, PATTERNS } from '../lib/harmony.js';
 import { describe, paletteFit } from '../lib/color.js';
 import { processPhoto } from '../lib/image.js';
 import { db, newId } from '../lib/db.js';
+import { canonicalBrand, matchesFor, limitsHit, brandKey } from '../lib/dupes.js';
 import { Header, Icon, Photo } from '../components/ui.jsx';
+
+const FITS = [['small', 'Runs small'], ['true', 'True'], ['large', 'Runs large']];
 
 const DEFAULT_F = {
   'T-shirt': 1, Hoodie: 1, Polo: 2, 'Oxford shirt': 3, 'Button-up': 2, 'Dress shirt': 4, Sweater: 3, Knit: 3,
@@ -15,10 +18,10 @@ const occasionsFor = (f) => OCCASIONS.filter((o) => (o === 'Casual' ? f <= 3 : o
 const FIT_LABEL = { fit: ['▲ Fit', 'var(--gain)'], ok: ['● OK', 'var(--ink)'], caution: ['▼ Caution', 'var(--accent)'] };
 
 function blankDraft() {
-  return { category: 'Top', sub: 'Oxford shirt', pattern: 'Solid', formality: 3, occasions: occasionsFor(3), name: '', nameTouched: false };
+  return { category: 'Top', sub: 'Oxford shirt', pattern: 'Solid', formality: 3, occasions: occasionsFor(3), name: '', nameTouched: false, brand: '', size: '', fit: null, fitNote: '' };
 }
 
-export default function AddItem({ editItem, undertone, neutralWells, onDone, onBack }) {
+export default function AddItem({ editItem, items = [], limits = [], undertone, neutralWells, onDone, onBack }) {
   const camRef = useRef(null), libRef = useRef(null);
   const [queue, setQueue] = useState([]);
   const [done, setDone] = useState(0);
@@ -26,7 +29,7 @@ export default function AddItem({ editItem, undertone, neutralWells, onDone, onB
   const [err, setErr] = useState('');
   const [shot, setShot] = useState(editItem ? { photo: editItem.photo, thumb: editItem.thumb, colors: editItem.colors || [] } : null);
   const [color, setColor] = useState(editItem?.color || null);
-  const [d, setD] = useState(editItem ? { ...editItem, nameTouched: true } : blankDraft());
+  const [d, setD] = useState(editItem ? { ...blankDraft(), ...editItem, nameTouched: true } : blankDraft());
 
   useEffect(() => {
     if (editItem || shot || busy || !queue.length) return;
@@ -52,12 +55,14 @@ export default function AddItem({ editItem, undertone, neutralWells, onDone, onB
       createdAt: editItem?.createdAt || Date.now(),
       name: name.trim(), category: d.category, sub: d.sub, pattern: d.pattern, formality: d.formality,
       occasions: d.occasions, color, family: info.family, colors: shot.colors, photo: shot.photo, thumb: shot.thumb,
+      brand: canonicalBrand(d.brand || '', items), size: (d.size || '').trim(), fit: d.fit || null, fitNote: (d.fitNote || '').trim(),
+      dupeOk: editItem?.dupeOk || false,
     };
     await db.items.put(item);
     if (editItem) { onDone(item.id); return; }
     setDone((n) => n + 1);
     setShot(null); setColor(null);
-    setD((x) => ({ ...blankDraft(), category: x.category, sub: x.sub, formality: x.formality, occasions: x.occasions, pattern: 'Solid' }));
+    setD((x) => ({ ...blankDraft(), category: x.category, sub: x.sub, formality: x.formality, occasions: x.occasions, pattern: 'Solid', brand: x.brand, size: x.size, fit: x.fit }));
   }
   const skip = () => { setShot(null); setColor(null); if (!queue.length) onBack(); };
 
@@ -90,6 +95,10 @@ export default function AddItem({ editItem, undertone, neutralWells, onDone, onB
   }
 
   const fit = color ? FIT_LABEL[paletteFit(color, undertone)] : null;
+  const candidate = { id: editItem?.id || '__new__', sub: d.sub, pattern: d.pattern, color: color || '#808080', family: info?.family };
+  const dupes = color ? matchesFor(candidate, items) : [];
+  const hits = color ? limitsHit(candidate, items, limits) : [];
+  const brands = [...new Map(items.filter((i) => brandKey(i.brand)).map((i) => [brandKey(i.brand), i.brand.trim()])).values()].sort();
   return (
     <div className="scroll">
       {inputs}
@@ -156,6 +165,46 @@ export default function AddItem({ editItem, undertone, neutralWells, onDone, onB
           })}</div>
         </div>
       </section>
+
+      <section className="hud-panel glass" style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <header className="hud-panel__head" style={{ margin: 0 }}><h2 className="hud-panel__title">Brand + size</h2><span className="hud-label">Optional</span></header>
+        <div className="grid2">
+          <label className="hud-field"><span className="hud-label">Brand</span>
+            <input className="hud-input" list="brand-list" value={d.brand || ''} placeholder="e.g. Uniqlo" autoCapitalize="words" onChange={(e) => set({ brand: e.target.value })} />
+            <datalist id="brand-list">{brands.map((b) => <option key={b} value={b} />)}</datalist>
+          </label>
+          <label className="hud-field"><span className="hud-label">Size</span>
+            <input className="hud-input" value={d.size || ''} placeholder="M · 32×30 · 10.5" onChange={(e) => set({ size: e.target.value })} />
+          </label>
+        </div>
+        <div className="hud-field"><span className="hud-label">Fit for this brand</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
+            {FITS.map(([v, label]) => (
+              <button key={v} className={'hud-btn ' + (d.fit === v ? 'hud-btn--primary' : 'hud-btn--ghost')} style={{ justifyContent: 'center', height: 40, padding: '0 6px' }}
+                aria-pressed={d.fit === v} onClick={() => set({ fit: d.fit === v ? null : v })}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <label className="hud-field"><span className="hud-label">Fit note</span>
+          <input className="hud-input" value={d.fitNote || ''} placeholder="e.g. tight in shoulders" onChange={(e) => set({ fitNote: e.target.value })} />
+        </label>
+      </section>
+
+      {dupes.length || hits.length ? (
+        <section className="hud-panel glass" role="status" style={{ padding: '12px 16px', border: '1px solid var(--accent)' }}>
+          <header className="hud-panel__head"><h2 className="hud-panel__title" style={{ color: 'var(--accent)' }}>Heads up</h2><span className="hud-label">You can still save</span></header>
+          {dupes.slice(0, 3).map((m) => (
+            <div key={m.item.id} className="row" style={{ gap: 8, padding: '4px 0' }}>
+              <span className="dot-sw" style={{ width: 14, height: 14, background: m.item.color }} />
+              <span style={{ fontSize: 14, flex: 1 }}>Looks like your {m.item.name}</span>
+              <span className="hud-label">{m.level === 'twin' ? 'Twin' : 'Near'}</span>
+            </div>
+          ))}
+          {hits.map((h) => (
+            <p key={h.limit.id} style={{ margin: '6px 0 0', fontSize: 14 }}>Over your limit: {h.count} of {h.limit.max} {h.limit.family ? h.limit.family.toLowerCase() + ' ' : ''}{h.limit.sub.toLowerCase()}s already.</p>
+          ))}
+        </section>
+      ) : null}
       {err ? <p className="hud-field__msg danger-text">{err}</p> : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 10 }}>
         <button className="hud-btn hud-btn--ghost btn-full" onClick={editItem ? onBack : skip}>{editItem ? 'Cancel' : 'Skip'}</button>

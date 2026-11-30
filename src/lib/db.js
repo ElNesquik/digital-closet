@@ -20,7 +20,8 @@ export async function exportZip() {
   const items = await db.items.toArray();
   const zip = new JSZip();
   const meta = items.map(({ photo, thumb, ...rest }) => rest);
-  zip.file('items.json', JSON.stringify({ app: 'digital-closet', version: 1, exportedAt: new Date().toISOString(), items: meta }, null, 1));
+  const settings = (await db.settings.toArray()).filter((s) => s.key !== 'lastBackup');
+  zip.file('items.json', JSON.stringify({ app: 'digital-closet', version: 2, exportedAt: new Date().toISOString(), items: meta, settings }, null, 1));
   for (const it of items) {
     if (it.photo) zip.file(`photos/${it.id}.jpg`, it.photo);
     if (it.thumb) zip.file(`thumbs/${it.id}.jpg`, it.thumb);
@@ -34,7 +35,8 @@ export async function importZip(file) {
   const zip = await JSZip.loadAsync(file);
   const metaFile = zip.file('items.json');
   if (!metaFile) throw new Error('Not a Digital Closet backup (items.json missing).');
-  const { items } = JSON.parse(await metaFile.async('string'));
+  const { items, settings } = JSON.parse(await metaFile.async('string'));
+  if (Array.isArray(settings) && settings.length) await db.settings.bulkPut(settings.filter((s) => s && s.key && s.key !== 'lastBackup'));
   const out = [];
   for (const it of items) {
     const p = zip.file(`photos/${it.id}.jpg`);

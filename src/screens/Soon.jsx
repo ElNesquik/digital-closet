@@ -3,7 +3,7 @@ import { Header } from '../components/ui.jsx';
 const COPY = {
   build: ['Outfit builder', 'Pick an occasion, fill outer / top / bottom / shoes, and get a harmony score with the color rules checked. Coming in milestone 2.'],
   outfits: ['Saved outfits', 'Your saved outfits and the generator that deals new ones per occasion. Coming in milestone 2.'],
-  gaps: ['Gap analysis', 'Coverage per occasion against a classic menswear capsule, a ranked buy-next list, and orphans. Coming in milestone 2.'],
+
 };
 
 export default function Soon({ tab, itemCount }) {

@@ -56,6 +56,8 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 .fab { justify-self: center; width: 54px; height: 46px; background: var(--accent) !important; color: var(--accent-ink) !important;
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 
+.seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.seg2 .hud-btn { justify-content: center; height: 40px; }
 .seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .seg .hud-btn { justify-content: center; height: 40px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -35,6 +35,15 @@ export default function ItemDetail({ item, items, undertone, neutralWells, onBac
         <div className="hud-panel glass stat"><span className="hud-label">Pairs_with</span><div className="num hud-glow" style={{ color: 'var(--accent)' }}>{good.length}</div><span className="hud-label">Of {pairs.length} // score ≥ {PAIR_OK}</span></div>
         <div className="hud-panel glass stat"><span className="hud-label">Occasions</span><div style={{ fontSize: 15, marginTop: 6 }}>{item.occasions?.length ? item.occasions.join(' · ') : 'None set'}</div></div>
       </div>
+      {item.brand || item.size ? (
+        <div className="hud-panel glass" style={{ padding: '10px 14px', display: 'grid', gridTemplateColumns: '1fr auto', gap: 4, alignItems: 'center' }}>
+          <span><span className="hud-label">Brand // size</span><div style={{ fontSize: 16 }}>{item.brand || 'No brand'} {item.size ? `// ${item.size}` : ''}</div></span>
+          <span className="hud-label" style={{ color: item.fit && item.fit !== 'true' ? 'var(--accent)' : 'var(--ink-dim)' }}>
+            {item.fit === 'small' ? '▼ Runs small' : item.fit === 'large' ? '▲ Runs large' : item.fit === 'true' ? '● True to size' : ''}
+          </span>
+          {item.fitNote ? <span style={{ gridColumn: '1 / -1', fontSize: 13, color: 'var(--ink-dim)' }}>{item.fitNote}</span> : null}
+        </div>
+      ) : null}
       <section className="hud-panel glass hud-panel--active" style={{ padding: '12px 16px' }}>
         <header className="hud-panel__head"><h2 className="hud-panel__title">Best pairs</h2><span className="hud-label">Score // 100</span></header>
         {pairs.length === 0 ? <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-dim)' }}>Add items from other categories to see pairings.</p> : null}
