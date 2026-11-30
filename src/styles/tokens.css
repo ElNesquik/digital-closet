@@ -1,0 +1,32 @@
+:root, [data-theme="dystopian"] {
+  --bg-void: #040508; --bg-panel: #07090d; --bg-raised: #10141b;
+  --line-faint: rgba(214,204,178,0.09); --line: rgba(214,204,178,0.24); --line-strong: rgba(214,204,178,0.50);
+  --ink: #d6ccb2; --ink-dim: #9a917c; --ink-faint: #857d6a;
+  --accent: #e0952f; --accent-dim: #6e4a1a; --accent-wash: rgba(224,149,47,0.14); --accent-glow: rgba(224,149,47,0.55); --accent-ink: #160e03;
+  --alert: #ef5a4f; --gain: #6fcca5; --loss: #ef5a4f;
+  --font-display: "Chakra Petch", Bahnschrift, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-dot: Doto, "JetBrains Mono", ui-monospace, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --radius-none: 0; --radius-tile: 14px; --radius-dot: 50%;
+  --chamfer-sm: 6px; --chamfer-md: 10px; --chamfer-lg: 16px;
+  --bracket-sm: 8px; --bracket-md: 14px; --bracket-lg: 24px;
+  --stroke-hair: 1px; --stroke-bold: 2px;
+  --shadow-tile: none;
+}
+[data-theme="mission"] {
+  --bg-void: #121212; --bg-panel: #1d1d1e; --bg-raised: #29292b;
+  --line-faint: rgba(255,255,255,0.10); --line: rgba(255,255,255,0.24); --line-strong: rgba(255,255,255,0.55);
+  --ink: #f2f2f2; --ink-dim: #b8b8b8; --ink-faint: #959595;
+  --accent: #f39a1e; --accent-dim: #6b4512; --accent-wash: rgba(243,154,30,0.14); --accent-glow: rgba(243,154,30,0.30); --accent-ink: #1a0f00;
+  --alert: #ff5f52; --gain: #7ed6a8; --loss: #ff5f52;
+  --shadow-tile: none;
+}
+[data-theme="dot"] {
+  --bg-void: #0d0d0e; --bg-panel: #19191a; --bg-raised: #232325;
+  --line-faint: rgba(255,255,255,0.08); --line: rgba(255,255,255,0.20); --line-strong: rgba(255,255,255,0.50);
+  --ink: #ececec; --ink-dim: #adadad; --ink-faint: #8c8c8c;
+  --accent: #ff6a2b; --accent-dim: #6e2c12; --accent-wash: rgba(255,106,43,0.14); --accent-glow: rgba(255,106,43,0.40); --accent-ink: #1a0700;
+  --alert: #ff4155; --gain: #8be0b0; --loss: #ff4155;
+  --shadow-tile: 0 14px 30px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.4);
+}
